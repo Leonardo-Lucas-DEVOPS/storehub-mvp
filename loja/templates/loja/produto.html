@@ -1,0 +1,30 @@
+{% extends "loja/base.html" %}{% load dinheiro %}
+{% block titulo %}{{ produto.nome }} · {{ loja.nome }}{% endblock %}
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em"><a href="{% url 'loja:vitrine' %}">Início</a> › {{ produto.nome }}</nav>
+<div class="galeria">
+  {% for foto in produto.fotos.all %}
+    <img src="{{ foto.imagem.url }}" alt="{{ foto.texto_alternativo }}" width="600" height="800" {% if not forloop.first %}loading="lazy"{% endif %}>
+  {% endfor %}
+</div>
+<h1>{{ produto.nome }}</h1>
+<p class="preco">{{ produto.preco_centavos|reais }}</p>
+<form method="post" class="compra">
+  {% csrf_token %}
+  <fieldset>
+    <legend>Tamanho</legend>
+    <div class="tamanhos">
+      {% for e in produto.estoques.all %}
+        <label class="tamanho{% if e.esgotado %} tamanho--esgotado{% endif %}">
+          <input type="radio" name="tamanho" value="{{ e.tamanho }}" {% if e.esgotado %}disabled{% endif %} required>
+          <span class="tamanho__letra">{{ e.tamanho|default:"Único" }}</span>
+          <span class="tamanho__info">{% if e.esgotado %}esgotado{% else %}{{ e.quantidade }} unid.{% endif %}</span>
+        </label>
+      {% endfor %}
+    </div>
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% else %}<p class="ajuda">Escolha um tamanho para comprar.</p>{% endif %}
+  </fieldset>
+  {% if produto.descricao %}<p class="descricao">{{ produto.descricao|linebreaksbr }}</p>{% endif %}
+  <div class="barra-compra"><button class="botao" type="submit">Comprar</button></div>
+</form>
+{% endblock %}
