@@ -1,0 +1,20 @@
+{% extends "loja/base.html" %}{% load dinheiro %}
+{% block titulo %}Pedido #{{ pedido.pk }} · Painel{% endblock %}
+{% block conteudo %}
+<a href="{% url 'painel:pedidos' %}">‹ Voltar aos pedidos</a>
+<h1>Pedido #{{ pedido.pk }}</h1>
+<p><span class="etiqueta etiqueta--{{ pedido.status }}">{{ pedido.get_status_display }}</span></p>
+<p>{{ pedido.cliente.nome }} · {{ pedido.cliente.email }} · {{ pedido.cliente.telefone }}</p>
+<ul class="resumo-itens">
+  {% for i in pedido.itens.all %}<li>{{ i.nome_produto }}{% if i.tamanho %} – {{ i.tamanho }}{% endif %} · {{ i.quantidade }} × {{ i.preco_unitario_centavos|reais }}</li>{% endfor %}
+</ul>
+<p>Entrega: {{ pedido.get_forma_entrega_display }}{% if pedido.rua %} · {{ pedido.rua }}, {{ pedido.numero }} {{ pedido.complemento }} – {{ pedido.bairro }}, {{ pedido.cidade }}/{{ pedido.uf }} · CEP {{ pedido.cep }}{% endif %}</p>
+<p class="total">Total: {{ pedido.total_centavos|reais }}</p>
+{% if pedido.status == "pago" %}
+  <form method="post" action="{% url 'painel:enviado' pedido.pk %}" class="checkout">
+    {% csrf_token %}
+    <div class="campo"><label for="rastreio">Código de rastreio (opcional)</label><input id="rastreio" name="codigo_rastreio" maxlength="40"></div>
+    <button class="botao" type="submit">Marcar como enviado</button>
+  </form>
+{% endif %}
+{% endblock %}
