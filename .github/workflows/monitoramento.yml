@@ -1,0 +1,58 @@
+name: Monitoramento dos sites
+
+# Vigilância de fora (issue #8): a cada 15 minutos, confere se a plataforma e a loja da parceira respondem 200 com o
+# conteúdo certo e se o certificado SSL não está perto de vencer. A tabela UP/DOWN sai no resumo da execução, que serve
+# de página de situação. Se algum site estiver DOWN, a execução falha e o GitHub avisa por e-mail.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitoramento
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verificar a plataforma e a loja da Alure
+        shell: bash
+        run: |
+          set -u
+          falhas=0
+          {
+            echo "## Situação dos sites"
+            echo ""
+            echo "Verificado em $(TZ=America/Sao_Paulo date '+%d/%m/%Y às %H:%M') (horário de Brasília)."
+            echo ""
+            echo "| Site | Situação | HTTP | Tempo de resposta | Certificado SSL |"
+            echo "|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          verificar() {
+            nome="$1"; url="$2"; marca="$3"
+            corpo=$(mktemp)
+            saida=$(curl -sS -L -o "$corpo" -w '%{http_code} %{time_total}' --max-time 20 --retry 2 --retry-delay 10 "$url" || echo "000 0")
+            codigo=${saida%% *}; tempo=${saida##* }
+            host=$(echo "$url" | sed -E 's#https?://([^/]+).*#\1#')
+            validade=$(echo | openssl s_client -servername "$host" -connect "$host:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+            if [ -n "$validade" ]; then dias=$(( ( $(date -d "$validade" +%s) - $(date +%s) ) / 86400 )); else dias=-1; fi
+            if [ "$codigo" = "200" ] && grep -q "$marca" "$corpo" && [ "$dias" -ge 7 ]; then
+              situacao="🟢 UP"
+            else
+              situacao="🔴 DOWN"; falhas=$((falhas + 1))
+            fi
+            echo "| $nome ($url) | $situacao | $codigo | ${tempo} s | vence em $dias dias |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$nome: $situacao (HTTP $codigo, ${tempo} s, SSL vence em $dias dias)"
+            rm -f "$corpo"
+          }
+          verificar "Plataforma StoreHub" "https://storehub.com.br/" "StoreHub"
+          verificar "Loja da Alure" "https://usealureoficial.com.br/" "Alure"
+          if [ "$falhas" -gt 0 ]; then
+            echo "::error::$falhas site(s) fora do ar ou com problema"
+            exit 1
+          fi
