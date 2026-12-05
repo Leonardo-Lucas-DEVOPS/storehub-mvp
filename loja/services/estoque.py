@@ -14,7 +14,8 @@ class EstoqueInsuficiente(Exception):
 def reservar(itens):
     """Diminui o estoque de cada item. Precisa rodar dentro de uma transação; trava as linhas para que duas clientes
     não levem a última peça ao mesmo tempo. Se faltar qualquer item, nada é alterado."""
-    assert transaction.get_connection().in_atomic_block, "reservar() deve rodar dentro de transaction.atomic()"
+    if not transaction.get_connection().in_atomic_block:  # não usar assert: o python -O remove
+        raise RuntimeError("reservar() deve rodar dentro de transaction.atomic()")
     linhas = {}
     for item in itens:
         chave = (item["produto"].pk, item["tamanho"])

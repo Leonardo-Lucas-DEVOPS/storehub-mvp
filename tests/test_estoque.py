@@ -37,3 +37,12 @@ def test_um_unico_registro_por_produto_e_tamanho(vestido):
     with pytest.raises(IntegrityError):
         with transaction.atomic():
             EstoquePorTamanho.objects.create(produto=vestido, tamanho="P", quantidade=5)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_reserva_fora_de_transacao_e_recusada(vestido):
+    """Revisão do PR #1: a proteção não pode depender de assert (removido com python -O)."""
+    itens = [{"produto": vestido, "tamanho": "P", "quantidade": 1, "preco_centavos": vestido.preco_centavos}]
+    with pytest.raises(RuntimeError):
+        estoque.reservar(itens)
+    assert vestido.estoques.get(tamanho="P").quantidade == 2
