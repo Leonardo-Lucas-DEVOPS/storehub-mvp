@@ -62,7 +62,8 @@ legend, label { font-weight: 600; }
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .filtro { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid #8d8389; border-radius: 99px; text-decoration: none; color: var(--tinta); }
 .filtro--ativo { background: var(--mauve); border-color: var(--mauve); color: #fff; }
-.faixa { margin: 0; padding: 10px 16px; background: var(--mauve-d); color: #fff; text-align: center; font-size: 14px; font-weight: 600; }
+.faixa p { margin: 0; }
+.faixa { padding: 10px 16px; background: var(--mauve-d); color: #fff; text-align: center; font-size: 14px; font-weight: 600; }
 .cores { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 16px; }
 .cores__titulo { font-weight: 600; }
 .cor { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid #8d8389; border-radius: 99px; color: var(--tinta); text-decoration: none; background: #fff; }

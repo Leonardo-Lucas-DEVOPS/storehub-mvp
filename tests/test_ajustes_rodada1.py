@@ -22,6 +22,12 @@ def test_faixa_aparece_em_todas_as_paginas_quando_ligada(client, vestido):
         assert "Black Friday: segunda peça com 20% de desconto" in client.get(url).content.decode()
 
 
+def test_faixa_fica_numa_regiao_com_nome_para_o_leitor_de_tela(client):
+    """Revisão do PR #4: fora de uma região, quem navega por regiões no leitor de tela pula o aviso."""
+    Aviso.objects.create(texto="Black Friday: segunda peça com 20% de desconto")
+    assert '<aside class="faixa" aria-label="Aviso da loja">' in client.get(reverse("loja:vitrine")).content.decode()
+
+
 def test_faixa_desligada_some_sem_apagar_o_texto(client):
     aviso = Aviso.objects.create(texto="Frete grátis no fim de semana", ativo=False)
     assert 'class="faixa"' not in client.get(reverse("loja:vitrine")).content.decode()
