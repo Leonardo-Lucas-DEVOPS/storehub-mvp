@@ -10,4 +10,5 @@ urlpatterns = [
     path("checkout/", views.checkout, name="checkout"),
     path("pedido/<str:token>/", views.pedido, name="pedido"),
     path("pagamento/aviso/", views.aviso_pagamento, name="aviso_pagamento"),
+    path("pagamento/simulado/<str:token>/", views.pagamento_demo, name="pagamento_demo"),
 ]

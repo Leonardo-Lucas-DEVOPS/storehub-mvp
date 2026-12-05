@@ -1,0 +1,16 @@
+{% extends "loja/base.html" %}{% load dinheiro %}
+{% block titulo %}Pagamento simulado · {{ loja.nome }}{% endblock %}
+{% block conteudo %}
+<p class="aviso">Ambiente de teste: este pagamento é simulado e nenhum dinheiro é cobrado.</p>
+<h1>Pagamento</h1>
+<p>Pedido #{{ pedido.pk }} · {{ pedido.cliente.nome }}</p>
+<p class="total">Total: {{ pedido.total_centavos|reais }}</p>
+{% if pedido.status == "aguardando" %}
+<form method="post">
+  {% csrf_token %}
+  <button class="botao" type="submit">Pagar com Pix (simulado)</button>
+</form>
+{% else %}
+<p><a href="{{ pedido.get_absolute_url }}">Ver o pedido</a></p>
+{% endif %}
+{% endblock %}

@@ -1,7 +1,10 @@
 {% extends "loja/base.html" %}{% load dinheiro %}
 {% block titulo %}Pedidos · Painel {{ loja.nome }}{% endblock %}
 {% block conteudo %}
-<form method="post" action="{% url 'painel:sair' %}">{% csrf_token %}<button class="botao botao--linha" type="submit">Sair</button></form>
+<div class="painel-acoes">
+  <a class="botao botao--linha" href="{% url 'admin:index' %}">Produtos e avisos</a>
+  <form method="post" action="{% url 'painel:sair' %}">{% csrf_token %}<button class="botao botao--linha" type="submit">Sair</button></form>
+</div>
 {% if novo_pago %}
   <p class="aviso" role="status" aria-live="polite">✓ <strong>Novo pedido pago:</strong> #{{ novo_pago.pk }} · {{ novo_pago.cliente.nome }} · {{ novo_pago.total_centavos|reais }}</p>
 {% endif %}

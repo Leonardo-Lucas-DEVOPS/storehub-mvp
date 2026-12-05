@@ -2,6 +2,7 @@
 import json
 import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
@@ -122,3 +123,15 @@ def aviso_pagamento(request):
         return HttpResponseForbidden("assinatura inválida")
     pedidos.confirmar_pagamento(data_id)
     return HttpResponse("ok")
+
+
+def pagamento_demo(request, token):
+    """Tela de pagamento simulado, usada só nos testes de usabilidade (dados fictícios, nenhum dinheiro é cobrado)."""
+    if not (pagamento.em_demonstracao() and settings.DEBUG):  # nunca em produção, mesmo configurado por engano
+        raise Http404
+    item = get_object_or_404(Pedido.objects.select_related("cliente").prefetch_related("itens"), token=token)
+    if request.method == "POST" and item.status == Pedido.Status.AGUARDANDO:
+        pedidos.confirmar_pagamento(pagamento.GatewayDemonstracao.PREFIXO + item.token)
+        messages.success(request, "Pagamento aprovado (simulado). Obrigada pela compra!")
+        return redirect(item)
+    return render(request, "loja/pagamento_demo.html", {"pedido": item})
