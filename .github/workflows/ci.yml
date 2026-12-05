@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Build (verificação do Django e das migrações)
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Verificação de segurança para produção
+        env:
+          DEBUG: "0"
+          SECRET_KEY: ci-${{ github.run_id }}-chave-temporaria-somente-para-a-verificacao-de-seguranca-do-django
+          ALLOWED_HOSTS: loja.exemplo.com.br
+        run: python manage.py check --deploy --fail-level WARNING
+
+      - name: Testes unitários e de integração com cobertura
+        run: python -m pytest --cov-report=xml --cov-fail-under=85
+
+      - name: Guardar o relatório de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage.xml
