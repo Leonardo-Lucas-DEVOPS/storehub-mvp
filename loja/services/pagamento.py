@@ -71,6 +71,12 @@ class GatewayDemonstracao(GatewayPagamento):
     Só funciona com DEBUG ligado (a checagem loja.E001 impede o uso em produção)."""
     PREFIXO = "demo-"
 
+    def __init__(self):
+        if not settings.DEBUG:  # defesa em profundidade: o Gunicorn não roda a checagem loja.E001
+            from django.core.exceptions import ImproperlyConfigured
+
+            raise ImproperlyConfigured("O pagamento simulado só funciona com DEBUG ligado.")
+
     def criar_cobranca(self, pedido):
         from django.urls import reverse
 
@@ -88,6 +94,7 @@ GATEWAY_DEMONSTRACAO = "loja.services.pagamento.GatewayDemonstracao"
 
 
 def em_demonstracao():
+    """Pagamento simulado ligado na configuração. A página simulada também exige DEBUG (veja pagamento_demo)."""
     return settings.PAGAMENTO_GATEWAY == GATEWAY_DEMONSTRACAO
 
 

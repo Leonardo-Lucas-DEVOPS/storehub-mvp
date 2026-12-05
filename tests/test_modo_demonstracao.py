@@ -2,11 +2,12 @@
 import pytest
 from django.core import mail
 from django.core.checks import run_checks
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.urls import reverse
 
 from loja.models import Aviso, EstoquePorTamanho, Pedido
-from loja.services.pagamento import GATEWAY_DEMONSTRACAO
+from loja.services.pagamento import GATEWAY_DEMONSTRACAO, GatewayDemonstracao
 
 pytestmark = pytest.mark.django_db
 
@@ -68,3 +69,18 @@ def test_painel_tem_atalho_para_produtos_e_avisos(client, django_user_model):
     dona = django_user_model.objects.create_user("dona", password="senha-de-teste-123", is_staff=True)
     client.force_login(dona)
     assert reverse("admin:index") in client.get(reverse("painel:pedidos")).content.decode()
+
+
+def test_simulado_configurado_por_engano_em_producao_nao_marca_pago(client, vestido, dados_cliente, settings):
+    """Revisão do PR #5: o Gunicorn não roda as checagens, então a página e o gateway também se protegem."""
+    settings.PAGAMENTO_GATEWAY = GATEWAY_DEMONSTRACAO
+    settings.DEBUG = False
+    with pytest.raises(ImproperlyConfigured):
+        GatewayDemonstracao()
+    settings.DEBUG = True
+    _comprar(client, vestido, dados_cliente)
+    pedido = Pedido.objects.get()
+    settings.DEBUG = False
+    assert client.post(reverse("loja:pagamento_demo", args=[pedido.token])).status_code == 404
+    pedido.refresh_from_db()
+    assert pedido.status == Pedido.Status.AGUARDANDO
