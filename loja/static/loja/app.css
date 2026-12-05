@@ -68,3 +68,4 @@ legend, label { font-weight: 600; }
 .cores__titulo { font-weight: 600; }
 .cor { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid #8d8389; border-radius: 99px; color: var(--tinta); text-decoration: none; background: #fff; }
 .cor--atual { border: 3px solid var(--mauve); font-weight: 700; }
+.painel-acoes { display: flex; flex-wrap: wrap; gap: 8px; }

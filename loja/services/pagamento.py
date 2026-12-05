@@ -66,6 +66,31 @@ class MercadoPagoGateway(GatewayPagamento):
                                  dados.get("external_reference", ""), dados.get("payment_type_id", ""))
 
 
+class GatewayDemonstracao(GatewayPagamento):
+    """Pagamento simulado para os testes de usabilidade com a parceira, com dados fictícios: nenhum dinheiro é cobrado.
+    Só funciona com DEBUG ligado (a checagem loja.E001 impede o uso em produção)."""
+    PREFIXO = "demo-"
+
+    def criar_cobranca(self, pedido):
+        from django.urls import reverse
+
+        return Cobranca(self.PREFIXO + pedido.token, reverse("loja:pagamento_demo", args=[pedido.token]))
+
+    def consultar(self, pagamento_id):
+        from loja.models import Pedido
+
+        token = str(pagamento_id).removeprefix(self.PREFIXO)
+        pedido = Pedido.objects.get(token=token)
+        return SituacaoPagamento(str(pagamento_id), "approved", pedido.total_centavos, token, "pix")
+
+
+GATEWAY_DEMONSTRACAO = "loja.services.pagamento.GatewayDemonstracao"
+
+
+def em_demonstracao():
+    return settings.PAGAMENTO_GATEWAY == GATEWAY_DEMONSTRACAO
+
+
 def gateway():
     return import_string(settings.PAGAMENTO_GATEWAY)()
 
