@@ -1,4 +1,4 @@
-"""Serviço de Pedido (RF04 e RF05): cria o pedido com reserva do estoque e confirma o pagamento."""
+"""Serviço de Pedido (RF04, RF05 e RF07): cria o pedido com reserva, confirma o pagamento e cuida das reservas vencidas."""
 import logging
 from datetime import timedelta
 
@@ -78,6 +78,35 @@ def confirmar_pagamento(pagamento_id):
         pedido.save(update_fields=["status", "pago_em", "pagamento_id", "forma_pagamento"])
     avisos.pedido_pago(pedido)
     return pedido
+
+
+def cancelar_vencidos(agora=None):
+    """Pedidos aguardando com a reserva vencida: devolve as peças e cancela. Devolve quantos foram cancelados."""
+    agora = agora or timezone.now()
+    cancelados = 0
+    for pedido in Pedido.objects.filter(status=Pedido.Status.AGUARDANDO, reserva_ate__lt=agora):
+        with transaction.atomic():
+            travado = Pedido.objects.select_for_update().get(pk=pedido.pk)
+            if travado.status != Pedido.Status.AGUARDANDO:
+                continue
+            estoque.devolver(travado)
+            travado.status = Pedido.Status.CANCELADO
+            travado.save(update_fields=["status"])
+            cancelados += 1
+    return cancelados
+
+
+def enviar_lembretes(agora=None):
+    """RF07 (desejável): um único lembrete por pedido aguardando há mais de X horas, antes de a reserva vencer."""
+    agora = agora or timezone.now()
+    limite = agora - timedelta(hours=settings.LOJA["lembrete_horas"])
+    enviados = 0
+    for pedido in Pedido.objects.filter(status=Pedido.Status.AGUARDANDO, lembrete_enviado_em__isnull=True,
+                                        criado_em__lte=limite, reserva_ate__gt=agora):
+        avisos.lembrete_pagamento(pedido)
+        Pedido.objects.filter(pk=pedido.pk).update(lembrete_enviado_em=agora)
+        enviados += 1
+    return enviados
 
 
 def marcar_enviado(pedido, codigo_rastreio=""):

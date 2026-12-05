@@ -18,3 +18,8 @@ def pedido_pago(pedido):
               f"{pedido.cliente.nome} pagou {reais(pedido.total_centavos)} ({pedido.get_forma_entrega_display()}).",
               None, [settings.LOJA["email_dona"]])
 
+
+def lembrete_pagamento(pedido):
+    send_mail(f"{settings.LOJA['nome']}: seu pedido está esperando o pagamento",
+              f"Olá, {pedido.cliente.nome}! As peças estão reservadas para você até "
+              f"{pedido.reserva_ate:%d/%m às %H:%M}. Para pagar: {_url(pedido)}", None, [pedido.cliente.email])
