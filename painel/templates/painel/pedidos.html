@@ -2,7 +2,8 @@
 {% block titulo %}Pedidos · Painel {{ loja.nome }}{% endblock %}
 {% block conteudo %}
 <div class="painel-acoes">
-  <a class="botao botao--linha" href="{% url 'admin:index' %}">Produtos e avisos</a>
+  <a class="botao botao--linha" href="{% url 'admin:loja_aviso_changelist' %}">Aviso da faixa</a>
+  <a class="botao botao--linha" href="{% url 'admin:index' %}">Produtos</a>
   <form method="post" action="{% url 'painel:sair' %}">{% csrf_token %}<button class="botao botao--linha" type="submit">Sair</button></form>
 </div>
 {% if novo_pago %}
