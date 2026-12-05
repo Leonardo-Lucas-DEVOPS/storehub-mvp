@@ -1,5 +1,6 @@
 """Cadastro de produtos pelo admin do Django (responsivo no celular): fotos e estoque por tamanho na mesma tela (RF01)."""
 from django.contrib import admin
+from django.shortcuts import redirect
 
 from .models import Aviso, Cliente, EstoquePorTamanho, FotoProduto, ItemDoPedido, Pedido, Produto
 
@@ -42,5 +43,17 @@ admin.site.register(Cliente)
 
 @admin.register(Aviso)
 class AvisoAdmin(admin.ModelAdmin):
+    """A faixa tem um aviso só, que a dona edita no lugar (issue #6): na validação, trocar o texto virou "criar outro"."""
     list_display = ("texto", "ativo", "atualizado_em")
     list_editable = ("ativo",)
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not Aviso.objects.exists()
+
+    def changelist_view(self, request, extra_context=None):
+        ids = list(Aviso.objects.values_list("pk", flat=True)[:2])
+        if len(ids) == 1:
+            return redirect("admin:loja_aviso_change", ids[0])
+        if not ids and self.has_add_permission(request):
+            return redirect("admin:loja_aviso_add")
+        return super().changelist_view(request, extra_context)  # dois ou mais (de antes da correção): lista para arrumar
