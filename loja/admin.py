@@ -1,0 +1,40 @@
+"""Cadastro de produtos pelo admin do Django (responsivo no celular): fotos e estoque por tamanho na mesma tela (RF01)."""
+from django.contrib import admin
+
+from .models import Cliente, EstoquePorTamanho, FotoProduto, ItemDoPedido, Pedido, Produto
+
+
+class FotoInline(admin.TabularInline):
+    model = FotoProduto
+    extra = 1
+
+
+class EstoqueInline(admin.TabularInline):
+    model = EstoquePorTamanho
+    extra = 3
+
+
+@admin.register(Produto)
+class ProdutoAdmin(admin.ModelAdmin):
+    list_display = ("nome", "preco_centavos", "ativo", "destaque")
+    list_filter = ("ativo", "destaque")
+    search_fields = ("nome",)
+    prepopulated_fields = {"slug": ("nome",)}
+    inlines = [FotoInline, EstoqueInline]
+
+
+class ItemInline(admin.TabularInline):
+    model = ItemDoPedido
+    extra = 0
+    readonly_fields = ("produto", "nome_produto", "tamanho", "quantidade", "preco_unitario_centavos")
+
+
+@admin.register(Pedido)
+class PedidoAdmin(admin.ModelAdmin):
+    list_display = ("id", "cliente", "status", "forma_entrega", "total_centavos", "criado_em")
+    list_filter = ("status", "forma_entrega")
+    readonly_fields = ("token", "itens_centavos", "frete_centavos", "total_centavos", "pagamento_id", "pago_em")
+    inlines = [ItemInline]
+
+
+admin.site.register(Cliente)
