@@ -9,6 +9,13 @@
 </div>
 <h1>{{ produto.nome }}</h1>
 <p class="preco">{{ produto.preco_centavos|reais }}</p>
+{% with outras=produto.outras_cores %}{% if produto.cor or outras %}
+<nav class="cores" aria-label="Cores deste modelo">
+  <span class="cores__titulo">Cor:</span>
+  {% if produto.cor %}<span class="cor cor--atual" aria-current="page">{{ produto.cor }}</span>{% endif %}
+  {% for o in outras %}<a class="cor" href="{{ o.get_absolute_url }}">{{ o.cor|default:o.nome }}</a>{% endfor %}
+</nav>
+{% endif %}{% endwith %}
 <form method="post" class="compra">
   {% csrf_token %}
   <fieldset>

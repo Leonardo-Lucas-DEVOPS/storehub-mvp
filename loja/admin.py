@@ -1,7 +1,7 @@
 """Cadastro de produtos pelo admin do Django (responsivo no celular): fotos e estoque por tamanho na mesma tela (RF01)."""
 from django.contrib import admin
 
-from .models import Cliente, EstoquePorTamanho, FotoProduto, ItemDoPedido, Pedido, Produto
+from .models import Aviso, Cliente, EstoquePorTamanho, FotoProduto, ItemDoPedido, Pedido, Produto
 
 
 class FotoInline(admin.TabularInline):
@@ -16,9 +16,9 @@ class EstoqueInline(admin.TabularInline):
 
 @admin.register(Produto)
 class ProdutoAdmin(admin.ModelAdmin):
-    list_display = ("nome", "preco_centavos", "ativo", "destaque")
+    list_display = ("nome", "cor", "preco_centavos", "ativo", "destaque")
     list_filter = ("ativo", "destaque")
-    search_fields = ("nome",)
+    search_fields = ("nome", "modelo", "cor")
     prepopulated_fields = {"slug": ("nome",)}
     inlines = [FotoInline, EstoqueInline]
 
@@ -38,3 +38,9 @@ class PedidoAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Cliente)
+
+
+@admin.register(Aviso)
+class AvisoAdmin(admin.ModelAdmin):
+    list_display = ("texto", "ativo", "atualizado_em")
+    list_editable = ("ativo",)
