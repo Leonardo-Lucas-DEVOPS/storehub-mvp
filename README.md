@@ -1,6 +1,7 @@
 # StoreHub · MVP da loja Alure
 
 [![CI](https://github.com/Leonardo-Lucas-DEVOPS/storehub-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/Leonardo-Lucas-DEVOPS/storehub-mvp/actions/workflows/ci.yml)
+[![Monitoramento](https://github.com/Leonardo-Lucas-DEVOPS/storehub-mvp/actions/workflows/monitoramento.yml/badge.svg)](https://github.com/Leonardo-Lucas-DEVOPS/storehub-mvp/actions/workflows/monitoramento.yml)
 
 Loja online simples para uma microempreendedora de moda feminina vender sozinha, a qualquer hora, sem depender do atendimento por mensagem.
 A cliente escolhe a peça e o tamanho, calcula o frete pelo CEP e paga por Pix ou cartão no Mercado Pago. O pedido chega pago ao painel
@@ -59,6 +60,15 @@ python manage.py runserver
 Loja em `http://localhost:8000`, painel em `/painel/` e cadastro de produtos em `/admin/`.
 
 Em produção, use `requirements-prod.txt` (MySQL e Gunicorn), preencha o `.env` e agende `python manage.py rotina` a cada 5 minutos.
+
+## No ar e monitoramento
+
+- Plataforma: https://storehub.com.br/
+- Loja da parceira: https://usealureoficial.com.br/
+
+O workflow [Monitoramento dos sites](.github/workflows/monitoramento.yml) confere os dois endereços a cada 15 minutos: HTTP
+200 com o conteúdo certo, tempo de resposta e dias até o certificado SSL vencer. O resumo de cada execução traz a tabela
+UP/DOWN, e uma queda faz a execução falhar e o GitHub avisar por e-mail.
 
 ## Testes e integração contínua
 
