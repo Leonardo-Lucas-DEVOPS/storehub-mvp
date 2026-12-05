@@ -1,6 +1,7 @@
 """Avisos por e-mail para a cliente e para a dona."""
 from django.conf import settings
 from django.core.mail import send_mail
+from django.utils import timezone
 
 from loja.templatetags.dinheiro import reais
 
@@ -22,4 +23,4 @@ def pedido_pago(pedido):
 def lembrete_pagamento(pedido):
     send_mail(f"{settings.LOJA['nome']}: seu pedido está esperando o pagamento",
               f"Olá, {pedido.cliente.nome}! As peças estão reservadas para você até "
-              f"{pedido.reserva_ate:%d/%m às %H:%M}. Para pagar: {_url(pedido)}", None, [pedido.cliente.email])
+              f"{timezone.localtime(pedido.reserva_ate):%d/%m às %H:%M}. Para pagar: {_url(pedido)}", None, [pedido.cliente.email])

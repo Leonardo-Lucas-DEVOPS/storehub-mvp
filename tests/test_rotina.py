@@ -38,3 +38,11 @@ def test_pedido_pago_nao_recebe_lembrete(pedido):
     Pedido.objects.filter(pk=pedido.pk).update(status="pago", criado_em=timezone.now() - timedelta(hours=3))
     call_command("rotina")
     assert mail.outbox == []
+
+
+def test_lembrete_mostra_o_prazo_no_horario_de_sao_paulo(pedido):
+    """Revisão do PR #2: o prazo no e-mail não pode sair em UTC."""
+    Pedido.objects.filter(pk=pedido.pk).update(criado_em=timezone.now() - timedelta(hours=3))
+    call_command("rotina")
+    prazo = timezone.localtime(Pedido.objects.get().reserva_ate)
+    assert f"{prazo:%d/%m às %H:%M}" in mail.outbox[0].body
