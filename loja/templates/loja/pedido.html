@@ -1,0 +1,12 @@
+{% extends "loja/base.html" %}{% load dinheiro %}
+{% block titulo %}Pedido #{{ pedido.pk }} · {{ loja.nome }}{% endblock %}
+{% block conteudo %}
+<h1>Pedido #{{ pedido.pk }}</h1>
+<p><span class="etiqueta etiqueta--{{ pedido.status }}">{{ pedido.get_status_display }}</span></p>
+<ul class="resumo-itens">
+  {% for i in pedido.itens.all %}<li>{{ i.nome_produto }}{% if i.tamanho %} – {{ i.tamanho }}{% endif %} · {{ i.quantidade }} × {{ i.preco_unitario_centavos|reais }}</li>{% endfor %}
+</ul>
+<p>Entrega: {{ pedido.get_forma_entrega_display }}{% if pedido.frete_centavos %} ({{ pedido.frete_centavos|reais }}){% endif %}</p>
+<p class="total">Total: {{ pedido.total_centavos|reais }}</p>
+{% if pedido.status == "aguardando" %}<p>As peças ficam reservadas para você até {{ pedido.reserva_ate|date:"d/m \à\s H:i" }}.</p>{% endif %}
+{% endblock %}

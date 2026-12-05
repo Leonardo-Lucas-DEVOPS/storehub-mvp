@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ loja.nome }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'loja/app.css' %}">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <a class="marca" href="{% url 'loja:vitrine' %}">{{ loja.nome }}</a>
+    <nav aria-label="Principal">
+      <a class="topo__link" href="{% url 'loja:checkout' %}">Carrinho</a>
+    </nav>
+  </header>
+  <main id="conteudo" class="conteudo">
+    {% if messages %}
+      <div class="avisos" role="status" aria-live="polite">
+        {% for m in messages %}<p class="aviso aviso--{{ m.tags }}">{{ m }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer class="rodape">
+    <a class="botao botao--linha" href="https://wa.me/{{ loja.whatsapp }}" rel="noopener">Tirar dúvida no WhatsApp</a>
+  </footer>
+</body>
+</html>

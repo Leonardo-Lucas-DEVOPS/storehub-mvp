@@ -1,0 +1,19 @@
+{% extends "loja/base.html" %}{% load dinheiro %}
+{% block conteudo %}
+<h1>Vitrine</h1>
+<ul class="grade">
+  {% for p in produtos %}
+    <li class="cartao">
+      <a href="{{ p.get_absolute_url }}">
+        {% with foto=p.foto_principal %}
+          {% if foto %}<img src="{{ foto.imagem.url }}" alt="{{ foto.texto_alternativo }}" loading="lazy" width="600" height="800">{% endif %}
+        {% endwith %}
+        <span class="cartao__nome">{{ p.nome }}</span>
+        <span class="cartao__preco">{{ p.preco_centavos|reais }}</span>
+      </a>
+    </li>
+  {% empty %}
+    <li>Nenhuma peça disponível no momento.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

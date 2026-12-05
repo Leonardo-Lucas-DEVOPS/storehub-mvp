@@ -1,0 +1,30 @@
+{% extends "loja/base.html" %}{% load dinheiro %}
+{% block titulo %}Pedidos · Painel {{ loja.nome }}{% endblock %}
+{% block conteudo %}
+<form method="post" action="{% url 'painel:sair' %}">{% csrf_token %}<button class="botao botao--linha" type="submit">Sair</button></form>
+{% if novo_pago %}
+  <p class="aviso" role="status" aria-live="polite">✓ <strong>Novo pedido pago:</strong> #{{ novo_pago.pk }} · {{ novo_pago.cliente.nome }} · {{ novo_pago.total_centavos|reais }}</p>
+{% endif %}
+<h1>Pedidos</h1>
+<nav class="filtros" aria-label="Filtrar por situação">
+  <a class="filtro{% if not status %} filtro--ativo{% endif %}" href="?" {% if not status %}aria-current="page"{% endif %}>Todos</a>
+  {% for valor, nome in filtros %}
+    <a class="filtro{% if status == valor %} filtro--ativo{% endif %}" href="?status={{ valor }}" {% if status == valor %}aria-current="page"{% endif %}>{{ nome }}</a>
+  {% endfor %}
+</nav>
+<ul class="lista-pedidos">
+  {% for p in pedidos %}
+    <li class="pedido-cartao">
+      <strong>#{{ p.pk }}</strong> <span class="etiqueta etiqueta--{{ p.status }}">{{ p.get_status_display }}</span>
+      <span>{{ p.criado_em|date:"d/m/Y \à\s H:i" }}</span>
+      <span>{{ p.cliente.nome }}</span>
+      {% for i in p.itens.all %}<span>{{ i.nome_produto }}{% if i.tamanho %} · tamanho {{ i.tamanho }}{% endif %}</span>{% endfor %}
+      <span>Entrega: {{ p.get_forma_entrega_display }}</span>
+      <strong>{{ p.total_centavos|reais }}</strong>
+      <a class="botao" href="{% url 'painel:detalhe' p.pk %}">Abrir pedido</a>
+    </li>
+  {% empty %}
+    <li>Nenhum pedido aqui.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

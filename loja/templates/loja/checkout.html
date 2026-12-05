@@ -1,0 +1,49 @@
+{% extends "loja/base.html" %}{% load dinheiro %}
+{% block titulo %}Finalizar compra · {{ loja.nome }}{% endblock %}
+{% block conteudo %}
+<h1>Finalizar compra</h1>
+<ul class="resumo-itens">
+  {% for i in itens %}<li><strong>{{ i.produto.nome }}{% if i.tamanho %} – {{ i.tamanho }}{% endif %}</strong> · {{ i.quantidade }} unid. · {{ i.preco_centavos|reais }}</li>{% endfor %}
+</ul>
+<form method="post" novalidate class="checkout">
+  {% csrf_token %}
+  <h2>1. Entrega</h2>
+  <div class="campo{% if form.cep.errors %} campo--erro{% endif %}">
+    <label for="{{ form.cep.id_for_label }}">CEP</label>
+    <div class="linha">
+      {{ form.cep }}
+      <button class="botao botao--linha" type="submit" name="acao" value="calcular" formnovalidate>Calcular frete</button>
+    </div>
+    {% for e in form.cep.errors %}<p class="erro" role="alert">⚠ {{ e }}</p>{% endfor %}
+    {% if aviso_frete %}<p class="ok" role="status">✓ {{ aviso_frete }}</p>{% endif %}
+  </div>
+  {% if opcoes %}
+    <fieldset class="opcoes">
+      <legend>Forma de entrega</legend>
+      {% for o in opcoes %}
+        <label class="opcao">
+          <input type="radio" name="entrega" value="{{ o.codigo }}" {% if form.entrega.value == o.codigo %}checked{% endif %} required>
+          <span class="opcao__nome">{{ o.nome }}</span>
+          <span class="opcao__prazo">{{ o.prazo }}</span>
+          <span class="opcao__preco">{% if o.preco_centavos %}{{ o.preco_centavos|reais }}{% else %}Grátis{% endif %}</span>
+        </label>
+      {% endfor %}
+      {% for e in form.entrega.errors %}<p class="erro" role="alert">⚠ {{ e }}</p>{% endfor %}
+    </fieldset>
+  {% endif %}
+
+  <h2>2. Seus dados</h2>
+  {% for campo in form %}
+    {% if campo.name != "cep" and campo.name != "entrega" %}
+      <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% for e in campo.errors %}<p class="erro" role="alert">⚠ {{ e }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  <p class="total">Produtos: {{ total_itens|reais }} · o frete entra no total ao escolher a entrega.</p>
+  <button class="botao" type="submit" name="acao" value="confirmar">Ir para o pagamento</button>
+  <p class="nota">🔒 Pagamento seguro pelo Mercado Pago: Pix ou cartão.</p>
+</form>
+{% endblock %}

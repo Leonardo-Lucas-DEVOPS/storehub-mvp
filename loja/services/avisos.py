@@ -1,0 +1,20 @@
+"""Avisos por e-mail para a cliente e para a dona."""
+from django.conf import settings
+from django.core.mail import send_mail
+
+from loja.templatetags.dinheiro import reais
+
+
+def _url(pedido):
+    return settings.SITE_URL.rstrip("/") + pedido.get_absolute_url()
+
+
+def pedido_pago(pedido):
+    loja = settings.LOJA["nome"]
+    send_mail(f"{loja}: pagamento confirmado (pedido #{pedido.pk})",
+              f"Olá, {pedido.cliente.nome}! Recebemos o pagamento de {reais(pedido.total_centavos)}.\n"
+              f"Acompanhe o pedido em {_url(pedido)}", None, [pedido.cliente.email])
+    send_mail(f"Novo pedido pago: #{pedido.pk}",
+              f"{pedido.cliente.nome} pagou {reais(pedido.total_centavos)} ({pedido.get_forma_entrega_display()}).",
+              None, [settings.LOJA["email_dona"]])
+
