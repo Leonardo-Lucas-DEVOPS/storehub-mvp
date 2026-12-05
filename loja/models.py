@@ -1,4 +1,4 @@
-"""Modelo de dados do MVP: Produto, EstoquePorTamanho, Cliente, Pedido e ItemDoPedido (Experiência Prática 2)."""
+"""Modelo de dados do MVP: Produto, EstoquePorTamanho, Cliente, Pedido e ItemDoPedido (Experiência Prática 2) e Aviso."""
 import secrets
 
 from django.core.validators import MinValueValidator, RegexValidator
@@ -21,6 +21,10 @@ class Produto(models.Model):
     comprimento_cm = models.PositiveIntegerField(null=True, blank=True)
     ativo = models.BooleanField(default=True)
     destaque = models.BooleanField(default=False)
+    modelo = models.CharField(
+        max_length=120, blank=True,
+        help_text="Mesmo modelo em cores diferentes: use o mesmo nome em todas, por exemplo \"Vestido Noel\".")
+    cor = models.CharField(max_length=40, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
@@ -40,6 +44,31 @@ class Produto(models.Model):
     @property
     def foto_principal(self):
         return self.fotos.first()
+
+    def outras_cores(self):
+        """As outras cores do mesmo modelo que estão à venda (cada cor tem o próprio estoque)."""
+        if not self.modelo:
+            return Produto.objects.none()
+        return Produto.objects.filter(ativo=True, modelo=self.modelo).exclude(pk=self.pk).order_by("cor", "nome")
+
+
+class Aviso(models.Model):
+    """Faixa de aviso abaixo do cabeçalho (promoção, prazo, recado). A dona muda o texto no painel, sem programação."""
+    texto = models.CharField(max_length=160)
+    ativo = models.BooleanField(default=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "aviso da faixa"
+        verbose_name_plural = "avisos da faixa"
+        ordering = ["-atualizado_em", "-id"]
+
+    def __str__(self):
+        return self.texto
+
+    @classmethod
+    def atual(cls):
+        return cls.objects.filter(ativo=True).first()
 
 
 class FotoProduto(models.Model):

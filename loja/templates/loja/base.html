@@ -14,6 +14,7 @@
       <a class="topo__link" href="{% url 'loja:checkout' %}">Carrinho</a>
     </nav>
   </header>
+  {% if aviso_faixa %}<p class="faixa">{{ aviso_faixa.texto }}</p>{% endif %}
   <main id="conteudo" class="conteudo">
     {% if messages %}
       <div class="avisos" role="status" aria-live="polite">
