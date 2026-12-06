@@ -67,8 +67,8 @@ Em produção, use `requirements-prod.txt` (MySQL e Gunicorn), preencha o `.env`
 - Loja da parceira: https://usealureoficial.com.br/
 
 O workflow [Monitoramento dos sites](.github/workflows/monitoramento.yml) confere os dois endereços a cada 15 minutos: HTTP
-200 com o conteúdo certo, tempo de resposta e dias até o certificado SSL vencer. O resumo de cada execução traz a tabela
-UP/DOWN, e uma queda faz a execução falhar e o GitHub avisar por e-mail.
+200 com o conteúdo certo, tempo de resposta e dias até o certificado SSL vencer. Cada execução fica verde com os dois sites UP e registra no log a
+situação de cada um (código HTTP, tempo e dias do SSL); uma queda deixa a execução vermelha e o GitHub avisa por e-mail.
 
 ## Testes e integração contínua
 
